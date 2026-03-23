@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DashAutosmia — Painel de Vendas</title>
+  <style>
+    /* ═══════════════════════════════════════════════ */
+    /* RESET & BASE                                    */
+    /* ═══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #232734;
+      --border: #2d3141;
+      --text: #e4e6f0;
+      --text2: #8b8fa3;
+      --accent: #6c5ce7;
+      --accent2: #a29bfe;
+      --green: #00b894;
+      --green2: #55efc4;
+      --red: #d63031;
+      --orange: #fdcb6e;
+      --blue: #0984e3;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,.3);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: var(--accent2); text-decoration: none; }
+
+    /* ═══════════════════════════════════════════════ */
+    /* LAYOUT                                          */
+    /* ═══════════════════════════════════════════════ */
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+
+    /* HEADER */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 32px; flex-wrap: wrap; gap: 16px;
+    }
+    .header h1 { font-size: 1.8rem; font-weight: 700; }
+    .header h1 span { color: var(--accent2); }
+    .header-right { display: flex; gap: 12px; align-items: center; }
+    .badge {
+      padding: 4px 12px; border-radius: 20px; font-size: .75rem; font-weight: 600;
+    }
+    .badge-ok { background: rgba(0,184,148,.15); color: var(--green2); }
+    .badge-off { background: rgba(214,48,49,.15); color: var(--red); }
+
+    /* CARDS ROW */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 16px; margin-bottom: 32px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .card-label { font-size: .8rem; color: var(--text2); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
+    .card-value { font-size: 1.8rem; font-weight: 700; }
+    .card-value.green { color: var(--green2); }
+    .card-value.accent { color: var(--accent2); }
+    .card-value.orange { color: var(--orange); }
+    .card-value.red { color: var(--red); }
+
+    /* CHARTS */
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+    @media (max-width: 768px) { .chart-grid { grid-template-columns: 1fr; } }
+    .chart-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .chart-box h3 { font-size: 1rem; margin-bottom: 16px; color: var(--text2); }
+    .chart-box canvas { width: 100% !important; max-height: 280px; }
+
+    /* TABLE */
+    .table-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+      margin-bottom: 32px; overflow-x: auto;
+    }
+    .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+    .table-header h3 { font-size: 1.1rem; }
+    .btn {
+      padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
+      font-size: .85rem; font-weight: 600; transition: .2s;
+    }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent2); color: var(--bg); }
+    .btn-red { background: rgba(214,48,49,.2); color: var(--red); }
+    .btn-red:hover { background: var(--red); color: #fff; }
+    .btn-green { background: rgba(0,184,148,.2); color: var(--green2); }
+    .btn-green:hover { background: var(--green); color: #fff; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: .85rem; white-space: nowrap; }
+    th { color: var(--text2); font-weight: 600; text-transform: uppercase; font-size: .75rem; letter-spacing: .5px; }
+    td { color: var(--text); }
+    .status {
+      padding: 3px 10px; border-radius: 12px; font-size: .75rem; font-weight: 600;
+    }
+    .status-aprovada { background: rgba(0,184,148,.15); color: var(--green2); }
+    .status-pendente { background: rgba(253,203,110,.15); color: var(--orange); }
+    .status-reembolsada { background: rgba(9,132,227,.15); color: var(--blue); }
+    .status-cancelada { background: rgba(214,48,49,.15); color: var(--red); }
+    .status-chargeback { background: rgba(214,48,49,.25); color: var(--red); }
+    .empty-msg { text-align: center; padding: 40px; color: var(--text2); }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--surface2);
+      border: 1px solid var(--accent); border-radius: 10px; padding: 12px 20px;
+      color: var(--text); font-size: .9rem; box-shadow: var(--shadow);
+      transform: translateY(100px); opacity: 0; transition: .3s;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* FOOTER */
+    .footer { text-align: center; padding: 24px 0; color: var(--text2); font-size: .8rem; }
+
+    /* WH STATUS */
+    .wh-dot {
+      width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px;
+    }
+    .wh-dot.on { background: var(--green2); box-shadow: 0 0 8px var(--green); }
+    .wh-dot.off { background: var(--red); }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      .container { padding: 16px; }
+      .header h1 { font-size: 1.3rem; }
+      .card-value { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Dash<span>Autosmia</span></h1>
+    <div class="header-right">
+      <span id="whStatus"><span class="wh-dot off"></span> Webhook: aguardando</span>
+      <span class="badge badge-ok" id="clockBadge">--:--</span>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Total de Vendas</div>
+      <div class="card-value accent" id="kpiTotal">0</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Receita Total</div>
+      <div class="card-value green" id="kpiReceita">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Ticket Medio</div>
+      <div class="card-value orange" id="kpiTicket">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Taxa Aprovacao</div>
+      <div class="card-value green" id="kpiAprovacao">0%</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Reembolsos</div>
+      <div class="card-value red" id="kpiReembolsos">0</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="chart-grid">
+    <div class="chart-box">
+      <h3>Vendas por Dia (ultimos 7 dias)</h3>
+      <canvas id="chartVendasDia"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Metodo de Pagamento</h3>
+      <canvas id="chartPagamento"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Status das Transacoes</h3>
+      <canvas id="chartStatus"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Receita por Dia</h3>
+      <canvas id="chartReceitaDia"></canvas>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-box">
+    <div class="table-header">
+      <h3>Vendas Recentes</h3>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-green" onclick="window.testPayt()">+ Teste</button>
+        <button class="btn btn-red" onclick="clearPayt()">Limpar</button>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Cliente</th>
+          <th>Produto</th>
+          <th>Valor</th>
+          <th>Pagamento</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="vendasBody">
+        <tr><td colspan="6" class="empty-msg">Nenhuma venda registrada. Aguardando webhook...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    DashAutosmia &mdash; Painel de Vendas em Tempo Real
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA STORE (localStorage + API)
+// ═══════════════════════════════════════════════
+const STORAGE_KEY = 'dashautosmia_vendas';
+let PAYT_DATA = [];
+
+function loadPayt() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) PAYT_DATA = JSON.parse(raw);
+  } catch(e) { PAYT_DATA = []; }
+}
+
+function savePayt() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(PAYT_DATA));
+  } catch(e) {}
+}
+
+loadPayt();
+
+// ═══════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('clockBadge').textContent = hh + ':' + mm;
+}
+setInterval(updateClock, 10000);
+updateClock();
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════
+// WEBHOOK STATUS
+// ═══════════════════════════════════════════════
+function updateWHStatus(active) {
+  const el = document.getElementById('whStatus');
+  if (active) {
+    el.innerHTML = '<span class="wh-dot on"></span> Webhook: conectado';
+  } else {
+    el.innerHTML = '<span class="wh-dot off"></span> Webhook: aguardando';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// FORMAT HELPERS
+// ═══════════════════════════════════════════════
+function fmtBRL(v) {
+  return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtDate(d) {
+  try {
+    const dt = new Date(d);
+    return dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  } catch(e) { return d || '—'; }
+}
+function statusClass(s) {
+  s = (s || '').toLowerCase();
+  if (s.includes('aprovada') || s.includes('approved')) return 'status-aprovada';
+  if (s.includes('pendente') || s.includes('pending')) return 'status-pendente';
+  if (s.includes('reembolsada') || s.includes('refund')) return 'status-reembolsada';
+  if (s.includes('cancelada') || s.includes('cancel')) return 'status-cancelada';
+  if (s.includes('chargeback')) return 'status-chargeback';
+  return 'status-pendente';
+}
+
+// ═══════════════════════════════════════════════
+// UPDATE UI
+// ═══════════════════════════════════════════════
+let chartVendasDia, chartPagamento, chartStatus, chartReceitaDia;
+
+function updatePaytUI() {
+  // KPIs
+  const total = PAYT_DATA.length;
+  const aprovadas = PAYT_DATA.filter(v => (v.status || '').includes('aprovada'));
+  const receita = aprovadas.reduce((s, v) => s + (v.valor || 0), 0);
+  const ticket = total > 0 ? receita / total : 0;
+  const reembolsos = PAYT_DATA.filter(v => (v.status || '').includes('reembolsada')).length;
+  const taxaAprov = total > 0 ? ((aprovadas.length / total) * 100).toFixed(1) : 0;
+
+  document.getElementById('kpiTotal').textContent = total;
+  document.getElementById('kpiReceita').textContent = fmtBRL(receita);
+  document.getElementById('kpiTicket').textContent = fmtBRL(ticket);
+  document.getElementById('kpiAprovacao').textContent = taxaAprov + '%';
+  document.getElementById('kpiReembolsos').textContent = reembolsos;
+
+  if (total > 0) updateWHStatus(true);
+
+  // TABLE
+  const tbody = document.getElementById('vendasBody');
+  if (total === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-msg">Nenhuma venda registrada. Aguardando webhook...</td></tr>';
+  } else {
+    tbody.innerHTML = PAYT_DATA.slice(0, 50).map(v => `
+      <tr>
+        <td>${fmtDate(v.data)}</td>
+        <td>${v.nome || '—'}</td>
+        <td>${v.produto || '—'}</td>
+        <td>${fmtBRL(v.valor || 0)}</td>
+        <td>${v.pagamento || '—'}</td>
+        <td><span class="status ${statusClass(v.status)}">${v.status || '—'}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  // ── CHARTS ──
+  buildCharts();
+}
+
+function buildCharts() {
+  const colors = {
+    accent: '#6c5ce7', accent2: '#a29bfe', green: '#00b894', green2: '#55efc4',
+    red: '#d63031', orange: '#fdcb6e', blue: '#0984e3', pink: '#e84393',
+  };
+
+  // Vendas por dia (ultimos 7 dias)
+  const dayMap = {};
+  const revenueMap = {};
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    dayMap[key] = 0;
+    revenueMap[key] = 0;
+  }
+  PAYT_DATA.forEach(v => {
+    try {
+      const key = new Date(v.data).toISOString().slice(0, 10);
+      if (key in dayMap) { dayMap[key]++; revenueMap[key] += (v.valor || 0); }
+    } catch(e) {}
+  });
+  const dayLabels = Object.keys(dayMap).map(k => k.slice(5));
+  const dayValues = Object.values(dayMap);
+  const revenueValues = Object.values(revenueMap);
+
+  // Pagamento
+  const pagMap = {};
+  PAYT_DATA.forEach(v => { const p = v.pagamento || '—'; pagMap[p] = (pagMap[p] || 0) + 1; });
+
+  // Status
+  const statMap = {};
+  PAYT_DATA.forEach(v => { const s = v.status || 'pendente'; statMap[s] = (statMap[s] || 0) + 1; });
+
+  const chartOpts = { responsive: true, plugins: { legend: { labels: { color: '#8b8fa3' } } }, scales: {} };
+  const barOpts = {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#8b8fa3' }, grid: { color: 'rgba(45,49,65,.5)' } },
+      y: { ticks: { color: '#8b8fa3' }, grid: { color: 'rgba(45,49,65,.5)' }, beginAtZero: true }
+    }
+  };
+
+  // Destroy old charts
+  if (chartVendasDia) chartVendasDia.destroy();
+  if (chartPagamento) chartPagamento.destroy();
+  if (chartStatus) chartStatus.destroy();
+  if (chartReceitaDia) chartReceitaDia.destroy();
+
+  chartVendasDia = new Chart(document.getElementById('chartVendasDia'), {
+    type: 'bar',
+    data: { labels: dayLabels, datasets: [{ data: dayValues, backgroundColor: colors.accent2, borderRadius: 6 }] },
+    options: barOpts
+  });
+
+  chartPagamento = new Chart(document.getElementById('chartPagamento'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(pagMap),
+      datasets: [{ data: Object.values(pagMap), backgroundColor: [colors.accent, colors.green, colors.orange, colors.blue, colors.pink, colors.red] }]
+    },
+    options: chartOpts
+  });
+
+  const statColors = { aprovada: colors.green, pendente: colors.orange, reembolsada: colors.blue, cancelada: colors.red, chargeback: colors.pink };
+  chartStatus = new Chart(document.getElementById('chartStatus'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(statMap),
+      datasets: [{ data: Object.values(statMap), backgroundColor: Object.keys(statMap).map(k => statColors[k] || colors.accent) }]
+    },
+    options: chartOpts
+  });
+
+  chartReceitaDia = new Chart(document.getElementById('chartReceitaDia'), {
+    type: 'line',
+    data: {
+      labels: dayLabels,
+      datasets: [{
+        data: revenueValues, borderColor: colors.green2, backgroundColor: 'rgba(85,239,196,.1)',
+        fill: true, tension: .4, pointRadius: 4, pointBackgroundColor: colors.green2
+      }]
+    },
+    options: barOpts
+  });
+}
+
+// ═══════════════════════════════════════════════
+// CLEAR
+// ═══════════════════════════════════════════════
+function clearPayt() {
+  if (!confirm('Limpar todas as vendas?')) return;
+  PAYT_DATA = [];
+  savePayt();
+  updatePaytUI();
+  updateWHStatus(false);
+  showToast('Dados limpos');
+  fetch('/api/vendas/clear', { method: 'POST' }).catch(() => {});
+}
+
+// ═══════════════════════════════════════════════
+// TEST — simula venda local
+// ═══════════════════════════════════════════════
+window.testPayt = function() {
+  const nomes = ['Maria Silva', 'Joao Santos', 'Ana Oliveira', 'Carlos Lima', 'Fernanda Costa'];
+  const produtos = ['Curso Autosmia', 'Mentoria VIP', 'E-book Automacao', 'Pack Templates', 'Assinatura Pro'];
+  const metodos = ['Pix', 'Cartao de credito', 'Boleto'];
+  const statusList = ['aprovada', 'aprovada', 'aprovada', 'pendente', 'reembolsada'];
+
+  const v = {
+    id: 'test-' + Date.now(),
+    data: new Date().toISOString(),
+    nome: nomes[Math.floor(Math.random() * nomes.length)],
+    email: 'teste@email.com',
+    produto: produtos[Math.floor(Math.random() * produtos.length)],
+    valor: Math.round((Math.random() * 500 + 47) * 100) / 100,
+    pagamento: metodos[Math.floor(Math.random() * metodos.length)],
+    status: statusList[Math.floor(Math.random() * statusList.length)],
+  };
+
+  PAYT_DATA.unshift(v);
+  savePayt();
+  updatePaytUI();
+  showToast('Venda teste adicionada: ' + v.nome);
+};
+
+// ═══════════════════════════════════════════════
+// POLLING — busca vendas do servidor a cada 10s
+// ═══════════════════════════════════════════════
+let lastPollCount = 0;
+async function pollVendas() {
+  try {
+    const resp = await fetch('/api/vendas');
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data.vendas && data.vendas.length > 0) {
+      // Merge: servidor tem prioridade
+      const localIds = new Set(PAYT_DATA.map(v => v.id));
+      let newCount = 0;
+      data.vendas.forEach(v => {
+        if (!localIds.has(v.id)) {
+          PAYT_DATA.unshift(v);
+          newCount++;
+        }
+      });
+      if (newCount > 0) {
+        savePayt();
+        updatePaytUI();
+        showToast('\u2713 ' + newCount + ' nova(s) venda(s) recebida(s)');
+        updateWHStatus(true);
+      }
+      if (data.total !== lastPollCount && data.total > 0) {
+        updateWHStatus(true);
+      }
+      lastPollCount = data.total;
+    }
+  } catch (e) {
+    // Silencioso — continua polling
+  }
+}
+setInterval(pollVendas, 10000);
+pollVendas();
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+updatePaytUI();
+</script>
+
+</body>
+</html>

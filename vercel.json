@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "public/**", "use": "@vercel/static" },
+    { "src": "api/**/*.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/webhook/payt", "dest": "/api/webhook-payt.js" },
+    { "src": "/api/vendas", "dest": "/api/vendas.js" },
+    { "src": "/api/vendas/clear", "dest": "/api/vendas-clear.js" },
+    { "src": "/(.*)", "dest": "/public/$1" }
+  ]
+}
